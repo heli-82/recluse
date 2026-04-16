@@ -8,7 +8,7 @@ set(CMAKE_CXX_FLAGS_RELEASE "-O2 -DNDEBUG")
 set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
 add_definitions(-DQT_NO_DEBUG_OUTPUT)
 
-find_package(Qt6 REQUIRED COMPONENTS Quick Core Widgets)
+find_package(Qt6 REQUIRED COMPONENTS Quick Core)
 
 qt_standard_project_setup(REQUIRES 6.10)
 
@@ -31,12 +31,17 @@ set_target_properties(apprecluse PROPERTIES
 )
 
 target_link_libraries(apprecluse
-    PRIVATE Qt6::Quick Qt6::Core Qt6::Widgets
+    PRIVATE Qt6::Quick Qt6::Core
 )
+
+if(NOT ANDROID)
+    find_package(Qt6 REQUIRED COMPONENTS Widgets)
+    target_link_libraries(apprecluse PRIVATE Qt6::Widgets)
+endif()
 
 if(ANDROID)
     set(CMAKE_ANDROID_API 34)
-    find_package(Qt6 REQUIRED COMPONENTS QuickControls2)
+    find_package(Qt6 REQUIRED COMPONENTS QuickControls2 )
     target_link_libraries(apprecluse PRIVATE Qt6::QuickControls2)
 
     set_property(TARGET apprecluse PROPERTY QT_ANDROID_TARGET_SDK_VERSION 34)
@@ -61,6 +66,7 @@ if(ANDROID)
     set_target_properties(apprecluse PROPERTIES
         QT_ANDROID_APP_ICON "@mipmap/ic_launcher"
     )
+
 endif()
 
 install(TARGETS apprecluse
